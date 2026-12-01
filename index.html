@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pantnagar Smart Parking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#253247}
+header{background:#123b5d;color:white;padding:24px 7%;text-align:center}
+header h1{margin:0;font-size:28px}
+header p{margin-bottom:0}
+nav{background:#092b46;padding:14px;text-align:center}
+nav a{color:white;text-decoration:none;margin:0 12px}
+section{padding:30px 7%;max-width:1100px;margin:auto}
+.hero{background:#e1edf6;border-radius:12px;padding:30px;text-align:center}
+h2{color:#123b5d}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #0001}
+.status{font-weight:bold;color:#167b42}
+button{background:#123b5d;color:white;border:0;padding:11px 16px;border-radius:6px;cursor:pointer}
+button:hover{background:#205c83}
+input,select{padding:10px;margin:6px 0;width:100%;max-width:350px;border:1px solid #bbb;border-radius:5px}
+footer{background:#092b46;color:white;text-align:center;padding:20px}
+.small{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Pantnagar Smart Traffic & Parking Management</h1>
+<p>Smart Parking Information System for Pantnagar Kisan Mela</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#parking">Parking Locations</a>
+<a href="#gates">Gates</a>
+<a href="#staff">Staff Update</a>
+</nav>
+
+<section id="home">
+<div class="hero">
+<h2>Welcome to Pantnagar Kisan Mela</h2>
+<p>Find proposed parking locations and check their availability before parking your vehicle.</p>
+<a href="#parking"><button>View Parking Locations</button></a>
+</div>
+</section>
+
+<section id="parking">
+<h2>Proposed Parking Locations</h2>
+<div class="cards">
+<div class="card">
+<h3>Location 1: Choti Market</h3>
+<p>Near Shani Dev Mandir, Pantnagar.</p>
+<p>Status: <span class="status" id="status1">Available</span></p>
+</div>
+<div class="card">
+<h3>Location 2: Shivaji Park</h3>
+<p>Proposed parking area at Pantnagar.</p>
+<p>Status: <span class="status" id="status2">Available</span></p>
+</div>
+</div>
+<p class="small">Note: These are proposed locations. Availability shown is demonstration data until authorised staff update it.</p>
+</section>
+
+<section id="gates">
+<h2>University Gates</h2>
+<div class="cards">
+<div class="card">
+<h3>Nagla Gate</h3>
+<p>Gate information for visitors. Follow instructions from security personnel.</p>
+</div>
+<div class="card">
+<h3>Rudrapur Gate</h3>
+<p>Gate information for visitors. Follow instructions from security personnel.</p>
+</div>
+</div>
+<p>Final gate-to-parking routes will be added after the site survey.</p>
+</section>
+
+<section id="staff">
+<h2>Parking Status Update (Demonstration)</h2>
+<p>Select a location and update its displayed status.</p>
+<label>Choose parking location:</label><br>
+<select id="location">
+<option value="1">Choti Market</option>
+<option value="2">Shivaji Park</option>
+</select><br>
+<label>Choose availability:</label><br>
+<select id="availability">
+<option>Available</option>
+<option>Almost Full</option>
+<option>Full</option>
+</select><br>
+<button onclick="updateStatus()">Update Status</button>
+<p class="small">Demonstration only: this update is saved in this browser, not shared with other devices.</p>
+</section>
+
+<footer>
+<p>Pantnagar Smart Traffic and Parking Management Project</p>
+<p>B.Tech Civil Engineering Project</p>
+</footer>
+
+<script>
+function updateStatus(){
+ const location=document.getElementById("location").value;
+ const status=document.getElementById("availability").value;
+ document.getElementById("status"+location).textContent=status;
+ localStorage.setItem("parking"+location,status);
+}
+window.onload=function(){
+ for(let i=1;i<=2;i++){
+  const saved=localStorage.getItem("parking"+i);
+  if(saved) document.getElementById("status"+i).textContent=saved;
+ }
+};
+</script>
+
+</body>
+</html>
