@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pantnagar Smart Parking Management</title>
   <style>
-    :root { --navy:#123b5d; --navy2:#092b46; --blue:#eaf2f8; --green:#167b42; --red:#b42318; --muted:#64748b; }
+    :root { --navy:#123b5d; --navy2:#092b46; --green:#167b42; --red:#b42318; --muted:#64748b; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:Arial,sans-serif; background:#f3f6fa; color:#253247; }
     header { background:var(--navy); color:white; padding:24px 6%; text-align:center; }
@@ -14,7 +14,7 @@
     nav { background:var(--navy2); padding:12px 5%; text-align:center; }
     nav a { color:white; text-decoration:none; margin:0 10px; display:inline-block; padding:5px; }
     main { max-width:1050px; margin:auto; padding:22px 16px 40px; }
-    section,.panel { background:white; border-radius:14px; padding:22px; margin:18px 0; box-shadow:0 2px 10px #0000000c; }
+    section { background:white; border-radius:14px; padding:22px; margin:18px 0; box-shadow:0 2px 10px #0000000c; }
     h2 { color:var(--navy); margin-top:0; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
     .zone { border:1px solid #dbe3ec; border-radius:10px; padding:16px; }
@@ -25,16 +25,16 @@
     button,.button { border:0; border-radius:8px; padding:12px 17px; background:var(--navy); color:white; font-weight:bold; font-size:15px; cursor:pointer; text-decoration:none; display:inline-block; }
     button:disabled { opacity:.55; cursor:not-allowed; }
     .secondary { background:#e8eef4; color:var(--navy); }
-    .danger { background:#a62b25; }
     .muted { color:var(--muted); font-size:14px; line-height:1.5; }
     .message { padding:12px; border-radius:8px; margin-top:14px; display:none; line-height:1.45; }
     .message.ok { display:block; background:#e8f5ed; color:#14532d; }
     .message.error { display:block; background:#feeceb; color:#8b1e18; }
     .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
     .hidden { display:none !important; }
-    .stats { font-size:26px; font-weight:bold; color:var(--navy); }
     footer { background:var(--navy2); color:white; text-align:center; padding:20px; }
-    @media(max-width:600px) { section,.panel { padding:17px; } nav a { margin:2px 5px; } }
+    hr { border:0; border-top:1px solid #e2e8f0; margin:22px 0; }
+    .directions-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    @media(max-width:600px) { section { padding:17px; } nav a { margin:2px 5px; } }
   </style>
 </head>
 <body>
@@ -51,19 +51,17 @@
 <main>
   <section id="overview">
     <h2>Welcome to Pantnagar Smart Parking</h2>
-    <p>Security personnel can sign in, enter a vehicle registration number, and assign an available parking zone for the selected entry gate.</p>
-    <p class="muted">This is a project prototype. Confirm parking-zone names, capacities, gate assignments and physical routes with the college before live use.</p>
+    <p>Security personnel can sign in, enter a vehicle registration number, and automatically assign the first available parking ground. Vehicles entering through either gate can be sent to either parking ground.</p>
+    <p class="muted">The system checks Chhoti Market Field first, then Shivaji Park. If both are full, it displays “No Suitable Parking Available”. This is a project prototype; confirm on-site routes and capacities before live use.</p>
   </section>
 
   <section id="staff">
     <div class="row">
       <div>
         <h2>Security Staff Login</h2>
-        <p class="muted">Sign in with a Google account to use vehicle registration.</p>
+        <p class="muted">Sign in with a Google account to register vehicles.</p>
       </div>
-      <div id="signedOut">
-        <button id="googleSignIn">Sign in with Google</button>
-      </div>
+      <div id="signedOut"><button id="googleSignIn">Sign in with Google</button></div>
       <div id="signedIn" class="hidden">
         <span id="staffEmail" class="muted"></span>
         <button id="signOut" class="secondary">Sign out</button>
@@ -72,24 +70,31 @@
     <div id="authMessage" class="message"></div>
 
     <div id="registrationPanel" class="hidden">
-      <hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0">
+      <hr>
       <h2>Register Vehicle at Gate</h2>
       <form id="vehicleForm">
-        <label for="gate">Entry gate</label>
+        <label for="gate">Vehicle entry gate</label>
         <select id="gate" required>
-          <option value="Nagla Gate">Nagla Gate</option>
-          <option value="Rudrapur Gate">Rudrapur Gate</option>
+          <option value="Nagla Gate">Pantnagar Nagla Gate</option>
+          <option value="Rudrapur Gate">Pantnagar Rudrapur Gate</option>
         </select>
         <label for="vehicleNumber">Vehicle registration number</label>
         <input id="vehicleNumber" type="text" placeholder="Example: UK06AB1234" maxlength="15" autocomplete="off" required>
-        <p class="muted">Enter the registration exactly as shown on the vehicle number plate. Spaces and hyphens are handled automatically.</p>
+        <p class="muted">Enter the registration exactly as shown on the number plate. Spaces and hyphens are handled automatically.</p>
         <button id="registerButton" type="submit">Assign Parking</button>
       </form>
       <div id="resultMessage" class="message"></div>
-      <div id="directionsPanel" class="hidden" style="margin-top:15px">
+
+      <div id="directionsPanel" class="hidden" style="margin-top:18px">
+        <hr>
+        <h3>Vehicle directions</h3>
         <p id="assignmentText"></p>
-        <a id="directionsLink" class="button" target="_blank" rel="noopener">Open directions in Google Maps</a>
-        <p class="muted">Google Maps directions are a location search aid. Exact routes inside the event grounds require verified map pins or a site route survey.</p>
+        <p class="muted">Choose how the driver should start the route:</p>
+        <div class="directions-actions">
+          <a id="entryDirectionsLink" class="button" target="_blank" rel="noopener">Directions from selected entry gate</a>
+          <button id="currentLocationButton" type="button" class="secondary">Directions from current location</button>
+        </div>
+        <div id="directionsMessage" class="message"></div>
       </div>
     </div>
   </section>
@@ -98,7 +103,7 @@
     <div class="row">
       <div>
         <h2>Live Parking Availability</h2>
-        <p class="muted">Data is read from the Firestore <b>parkingzones</b> collection after staff sign in.</p>
+        <p class="muted">Availability is read from the Firestore <b>parkingzones</b> collection.</p>
       </div>
       <button id="refreshZones" class="secondary hidden">Refresh</button>
     </div>
@@ -109,13 +114,14 @@
   </section>
 
   <section>
-    <h2>Important setup notes</h2>
+    <h2>Parking locations</h2>
     <ul class="muted">
-      <li>Only create parking-zone records for real, approved parking areas.</li>
-      <li>Each parking-zone document should contain: <b>zoneName</b> (string), <b>gate</b> (string), <b>totalCapacity</b> (number), <b>occupied</b> (number), and <b>available</b> (number).</li>
-      <li>The gate value should be exactly <b>Nagla Gate</b> or <b>Rudrapur Gate</b> for matching.</li>
-      <li>Vehicle records are stored in the <b>vehicles</b> collection. A vehicle number can only be registered once in this first version; an exit/release feature will be added later.</li>
+      <li>Chhoti Market Field: 29.027368855389188, 79.49485481125116</li>
+      <li>Shivaji Park: 29.030351022633734, 79.49093339590796</li>
+      <li>Pantnagar Rudrapur Gate: 29.029557612394257, 79.47478955067629</li>
+      <li>Pantnagar Nagla Gate: 29.0176083, 79.5174917</li>
     </ul>
+    <p class="muted">The map directions use these coordinates as the start and destination points. Follow approved event signs and on-site traffic instructions.</p>
   </section>
 </main>
 
@@ -144,14 +150,41 @@
   const db = getFirestore(app);
   const provider = new GoogleAuthProvider();
 
+  const LOCATIONS = {
+    chhoti: { name: "Chhoti Market Field", lat: 29.027368855389188, lng: 79.49485481125116, priority: 1 },
+    shivaji: { name: "Shivaji Park", lat: 29.030351022633734, lng: 79.49093339590796, priority: 2 },
+    rudrapur: { name: "Pantnagar Rudrapur Gate", lat: 29.029557612394257, lng: 79.47478955067629 },
+    nagla: { name: "Pantnagar Nagla Gate", lat: 29.0176083, lng: 79.5174917 }
+  };
+
   const $ = (id) => document.getElementById(id);
+  let lastAssignedLocation = null;
+
   const showMessage = (id, text, type) => {
     const el = $(id);
     el.textContent = text;
     el.className = "message " + type;
   };
   const normaliseVehicle = (value) => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const normaliseGate = (value) => value.toLowerCase().replace(/\s+/g, " ").trim();
+  const normaliseText = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // Supports the earlier Firestore names Zone A and Zone B as well as the new ground names.
+  function getParkingGround(zone) {
+    const name = normaliseText(zone.zoneName || "");
+    const id = normaliseText(zone.id || "");
+    const combined = name + " " + id;
+
+    if (combined.includes("chhotimarket") || combined.includes("zonea")) return { ...LOCATIONS.chhoti, key: "chhoti" };
+    if (combined.includes("shivajipark") || combined.includes("zoneb")) return { ...LOCATIONS.shivaji, key: "shivaji" };
+    return null;
+  }
+
+  function mapsDirectionsUrl(origin, destination) {
+    return "https://www.google.com/maps/dir/?api=1"
+      + "&origin=" + encodeURIComponent(origin.lat + "," + origin.lng)
+      + "&destination=" + encodeURIComponent(destination.lat + "," + destination.lng)
+      + "&travelmode=driving";
+  }
 
   $("googleSignIn").addEventListener("click", async () => {
     try {
@@ -174,30 +207,41 @@
     $("registrationPanel").classList.toggle("hidden", !signedIn);
     $("refreshZones").classList.toggle("hidden", !signedIn);
     $("staffEmail").textContent = user ? user.email : "";
-    if (signedIn) await loadZones();
-    else $("zoneList").innerHTML = '<p class="muted">Sign in to load parking availability.</p>';
+    if (signedIn) {
+      await loadZones();
+    } else {
+      $("zoneList").innerHTML = '<p class="muted">Sign in to load parking availability.</p>';
+    }
   });
 
   async function loadZones() {
     try {
       const snap = await getDocs(collection(db, "parkingzones"));
-      if (snap.empty) {
-        $("zoneList").innerHTML = '<p class="muted">No parking zones found. Add approved zone documents to the parkingzones collection in Firestore.</p>';
-        return [];
-      }
       const zones = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      $("zoneList").innerHTML = zones.map(z => {
-        const available = Number(z.available ?? (Number(z.totalCapacity || 0) - Number(z.occupied || 0)));
+      const displayZones = zones
+        .map(z => ({ ...z, ground: getParkingGround(z) }))
+        .filter(z => z.ground)
+        .sort((a, b) => a.ground.priority - b.ground.priority);
+
+      if (!displayZones.length) {
+        $("zoneList").innerHTML = '<p class="muted">No recognised parking grounds found. In Firestore, name the first document Zone A (Chhoti Market Field) and the second Zone B (Shivaji Park), or use the full parking-ground names.</p>';
+        return zones;
+      }
+
+      $("zoneList").innerHTML = displayZones.map(z => {
+        const capacity = Math.max(0, Number(z.totalCapacity || 0));
+        const occupied = Math.max(0, Number(z.occupied || 0));
+        const available = Math.max(0, capacity - occupied);
         const full = available <= 0;
         return `<div class="zone">
-          <h3>${escapeHtml(z.zoneName || z.id)}</h3>
-          <p>Gate: ${escapeHtml(z.gate || "Not specified")}</p>
-          <p>Capacity: ${Number(z.totalCapacity || 0)}</p>
-          <p>Occupied: ${Number(z.occupied || 0)}</p>
+          <h3>${escapeHtml(z.ground.name)}</h3>
+          <p>Capacity: ${capacity}</p>
+          <p>Occupied: ${occupied}</p>
           <p>Available: <b>${available}</b></p>
           <span class="pill ${full ? "full" : ""}">${full ? "Full" : "Available"}</span>
         </div>`;
       }).join("");
+
       $("zoneMessage").className = "message";
       return zones;
     } catch (error) {
@@ -214,6 +258,36 @@
 
   $("refreshZones").addEventListener("click", loadZones);
 
+  $("currentLocationButton").addEventListener("click", () => {
+    if (!lastAssignedLocation) {
+      showMessage("directionsMessage", "Register a vehicle and assign a parking ground first.", "error");
+      return;
+    }
+    if (!navigator.geolocation) {
+      showMessage("directionsMessage", "This browser does not support location sharing. Use directions from the selected entry gate instead.", "error");
+      return;
+    }
+
+    $("currentLocationButton").disabled = true;
+    showMessage("directionsMessage", "Getting this device's current location...", "ok");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const origin = { lat: position.coords.latitude, lng: position.coords.longitude };
+        const url = mapsDirectionsUrl(origin, lastAssignedLocation);
+        window.open(url, "_blank", "noopener");
+        showMessage("directionsMessage", "Directions opened from this device's current location.", "ok");
+        $("currentLocationButton").disabled = false;
+      },
+      (error) => {
+        let message = "Could not get the current location. Allow location access in your browser, or use directions from the selected entry gate.";
+        if (error.code === 1) message = "Location permission was denied. Allow location access in your browser, or use directions from the selected entry gate.";
+        showMessage("directionsMessage", message, "error");
+        $("currentLocationButton").disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+    );
+  });
+
   $("vehicleForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     const user = auth.currentUser;
@@ -225,6 +299,8 @@
     const vehicleNumber = $("vehicleNumber").value.trim().toUpperCase();
     const vehicleId = normaliseVehicle(vehicleNumber);
     const gate = $("gate").value;
+    const gateLocation = gate === "Nagla Gate" ? LOCATIONS.nagla : LOCATIONS.rudrapur;
+
     if (vehicleId.length < 6) {
       showMessage("resultMessage", "Please enter a valid vehicle registration number.", "error");
       return;
@@ -236,16 +312,16 @@
       const zoneSnapshot = await getDocs(collection(db, "parkingzones"));
       const candidates = zoneSnapshot.docs
         .map(d => ({ id: d.id, ...d.data() }))
-        .filter(z => normaliseGate(z.gate || "") === normaliseGate(gate))
-        .filter(z => Number(z.available ?? (Number(z.totalCapacity || 0) - Number(z.occupied || 0))) > 0);
+        .map(z => ({ ...z, ground: getParkingGround(z) }))
+        .filter(z => z.ground)
+        .sort((a, b) => a.ground.priority - b.ground.priority);
 
       if (!candidates.length) {
-        throw new Error("No available zone is configured for " + gate + ". Check that a parking zone exists with the matching gate name and available capacity.");
+        throw new Error("The parking grounds are not configured. Please check that the Firestore documents are named Zone A and Zone B, or use the full parking-ground names.");
       }
 
       const vehicleRef = doc(db, "vehicles", vehicleId);
       let assigned = null;
-      let lastError = null;
 
       for (const candidate of candidates) {
         const zoneRef = doc(db, "parkingzones", candidate.id);
@@ -258,9 +334,10 @@
             if (!zoneDoc.exists()) throw new Error("ZONE_MISSING");
 
             const data = zoneDoc.data();
+            const capacity = Number(data.totalCapacity || 0);
             const occupied = Number(data.occupied || 0);
-            const totalCapacity = Number(data.totalCapacity || 0);
-            const available = Number(data.available ?? (totalCapacity - occupied));
+            const available = Math.max(0, capacity - occupied);
+
             if (available <= 0) throw new Error("ZONE_FULL");
 
             transaction.update(zoneRef, {
@@ -271,7 +348,7 @@
               vehicleNumber,
               gate,
               zoneId: candidate.id,
-              zoneName: data.zoneName || candidate.id,
+              zoneName: candidate.ground.name,
               status: "parked",
               entryTime: serverTimestamp(),
               registeredBy: user.email || user.uid
@@ -280,20 +357,22 @@
           assigned = candidate;
           break;
         } catch (error) {
-          if (error.message === "DUPLICATE_VEHICLE") throw new Error("This vehicle number has already been registered. Ask the supervisor to check the existing record.");
-          if (error.message === "ZONE_FULL") { lastError = error; continue; }
+          if (error.message === "DUPLICATE_VEHICLE") {
+            throw new Error("This vehicle number has already been registered. Ask the supervisor to check the existing record.");
+          }
+          if (error.message === "ZONE_FULL") continue;
           throw error;
         }
       }
 
-      if (!assigned) throw new Error("The available spaces at this gate were just taken. Please refresh and try again.");
+      if (!assigned) {
+        throw new Error("No Suitable Parking Available. Chhoti Market Field and Shivaji Park are both full.");
+      }
 
-      const assignedName = assigned.zoneName || assigned.id;
-      showMessage("resultMessage", "Vehicle " + vehicleNumber + " registered successfully. Assigned parking: " + assignedName + ".", "ok");
-      $("assignmentText").textContent = "Direct the driver from " + gate + " to " + assignedName + ". Follow the college's approved on-site signs and instructions.";
-      const origin = gate + ", Pantnagar, Uttarakhand, India";
-      const destination = assignedName + ", Pantnagar, Uttarakhand, India";
-      $("directionsLink").href = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination) + "&travelmode=driving";
+      lastAssignedLocation = assigned.ground;
+      showMessage("resultMessage", "Vehicle " + vehicleNumber + " registered successfully. Assigned parking: " + assigned.ground.name + ".", "ok");
+      $("assignmentText").textContent = "Assigned parking: " + assigned.ground.name + ". Vehicle entered through " + gate + ".";
+      $("entryDirectionsLink").href = mapsDirectionsUrl(gateLocation, assigned.ground);
       $("directionsPanel").classList.remove("hidden");
       $("vehicleNumber").value = "";
       await loadZones();
@@ -305,4 +384,4 @@
   });
 </script>
 </body>
-</html>
+</html
