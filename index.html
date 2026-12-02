@@ -180,10 +180,14 @@
   }
 
   function mapsDirectionsUrl(origin, destination) {
-    return "https://www.google.com/maps/dir/?api=1"
-      + "&origin=" + encodeURIComponent(origin.lat + "," + origin.lng)
-      + "&destination=" + encodeURIComponent(destination.lat + "," + destination.lng)
-      + "&travelmode=driving";
+    // Put the exact GPS coordinates directly in the Google Maps route path.
+    // This avoids searching for ambiguous place names such as "Rudrapur".
+    const start = Number(origin.lat) + "," + Number(origin.lng);
+    const end = Number(destination.lat) + "," + Number(destination.lng);
+    return "https://www.google.com/maps/dir/" +
+      encodeURIComponent(start) + "/" +
+      encodeURIComponent(end) +
+      "/?travelmode=driving";
   }
 
   $("googleSignIn").addEventListener("click", async () => {
@@ -384,4 +388,4 @@
   });
 </script>
 </body>
-</html
+</html>
