@@ -52,7 +52,7 @@
   <section id="overview">
     <h2>Welcome to Pantnagar Smart Parking</h2>
     <p>user can sign in, enter a vehicle registration number, and automatically assign the first available parking ground. Vehicles entering through either gate can be sent to either parking ground.</p>
-    <p class="muted">The system checks Chhoti Market Field first, then Shivaji Park. If both are full, it displays “No Suitable Parking Available”. This is a project prototype; confirm on-site routes and capacities before live use.</p>
+    <p class="muted">The system checks choti Market Field first, then Shivaji Park. If both are full, it displays “No Suitable Parking Available”. This is a project prototype; confirm on-site routes and capacities before live use.</p>
   </section>
 
   <section id="staff">
@@ -116,7 +116,7 @@
   <section>
     <h2>Parking locations</h2>
     <ul class="muted">
-      <li>Chhoti Market Field: 29.027368855389188, 79.49485481125116</li>
+      <li>choti Market Field: 29.027368855389188, 79.49485481125116</li>
       <li>Shivaji Park: 29.030351022633734, 79.49093339590796</li>
       <li>Pantnagar Rudrapur Gate: 29.029557612394257, 79.47478955067629</li>
       <li>Pantnagar Nagla Gate: 29.0176083, 79.5174917</li>
@@ -151,7 +151,7 @@
   const provider = new GoogleAuthProvider();
 
   const LOCATIONS = {
-    chhoti: { name: "Chhoti Market Field", lat: 29.027368855389188, lng: 79.49485481125116, priority: 1 },
+    choti: { name: "choti Market Field", lat: 29.027368855389188, lng: 79.49485481125116, priority: 1 },
     shivaji: { name: "Shivaji Park", lat: 29.030351022633734, lng: 79.49093339590796, priority: 2 },
     rudrapur: { name: "Pantnagar Rudrapur Gate", lat: 29.029557612394257, lng: 79.47478955067629 },
     nagla: { name: "Pantnagar Nagla Gate", lat: 29.0176083, lng: 79.5174917 }
@@ -174,7 +174,7 @@
     const id = normaliseText(zone.id || "");
     const combined = name + " " + id;
 
-    if (combined.includes("chhotimarket") || combined.includes("zonea")) return { ...LOCATIONS.chhoti, key: "chhoti" };
+    if (combined.includes("chotimarket") || combined.includes("zonea")) return { ...LOCATIONS.choti, key: "choti" };
     if (combined.includes("shivajipark") || combined.includes("zoneb")) return { ...LOCATIONS.shivaji, key: "shivaji" };
     return null;
   }
@@ -228,7 +228,7 @@
         .sort((a, b) => a.ground.priority - b.ground.priority);
 
       if (!displayZones.length) {
-        $("zoneList").innerHTML = '<p class="muted">No recognised parking grounds found. In Firestore, name the first document Zone A (Chhoti Market Field) and the second Zone B (Shivaji Park), or use the full parking-ground names.</p>';
+        $("zoneList").innerHTML = '<p class="muted">No recognised parking grounds found. In Firestore, name the first document Zone A (choti Market Field) and the second Zone B (Shivaji Park), or use the full parking-ground names.</p>';
         return zones;
       }
 
@@ -370,7 +370,7 @@
       }
 
       if (!assigned) {
-        throw new Error("No Suitable Parking Available. Chhoti Market Field and Shivaji Park are both full.");
+        throw new Error("No Suitable Parking Available. choti Market Field and Shivaji Park are both full.");
       }
 
       lastAssignedLocation = assigned.ground;
